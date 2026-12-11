@@ -25,8 +25,8 @@ RUN uv venv --python python3.10 /opt/opd-env/venv-fa && \
       "torch==2.8.0" "torchvision==0.23.0" && \
     uv pip install --python /opt/opd-env/venv-fa/bin/python \
       "vllm==0.10.2" \
-      "transformers>=4.51.0" "datasets==4.0.0" "accelerate>=1.0.0" "peft>=0.14.0" \
-      "huggingface_hub>=0.28.0" "hf_transfer" \
+      "transformers==4.56.2" "tokenizers==0.22.2" "datasets==4.0.0" "accelerate>=1.0.0" "peft>=0.14.0" \
+      "huggingface_hub==0.36.2" "hf_transfer" \
       "math-verify" "latex2sympy2_extended" "scipy" "einops" \
       "sentencepiece" "protobuf" "langdetect" "nltk" "immutabledict" "absl-py" && \
     ABI=$(/opt/opd-env/venv-fa/bin/python -c "import torch; print('TRUE' if torch._C._GLIBCXX_USE_CXX11_ABI else 'FALSE')") && \
