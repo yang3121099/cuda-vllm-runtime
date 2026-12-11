@@ -25,7 +25,7 @@ RUN uv venv --python python3.10 /opt/opd-env/venv-fa && \
       "torch==2.8.0" "torchvision==0.23.0" && \
     uv pip install --python /opt/opd-env/venv-fa/bin/python \
       "vllm==0.10.2" \
-      "transformers>=4.51.0" "datasets>=3.0.0" "accelerate>=1.0.0" "peft>=0.14.0" \
+      "transformers>=4.51.0" "datasets==4.0.0" "accelerate>=1.0.0" "peft>=0.14.0" \
       "huggingface_hub>=0.28.0" "hf_transfer" \
       "math-verify" "latex2sympy2_extended" "scipy" "einops" \
       "sentencepiece" "protobuf" "langdetect" "nltk" "immutabledict" "absl-py" && \
@@ -37,9 +37,12 @@ RUN uv venv --python python3.10 /opt/opd-env/venv-fa && \
     find /opt/opd-env/venv-fa -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true && \
     rm -rf /root/.cache /tmp/*
 
-# Sanity check imports (CPU-safe)
-RUN /opt/opd-env/venv-fa/bin/python -c \
+# Pre-cache tiny public IFEval benchmark jsonl (203 KB) & sanity check imports
+RUN mkdir -p /opt/opd-env/data/google__IFEval && \
+    curl -fsSL "https://huggingface.co/datasets/google/IFEval/resolve/main/ifeval_input_data.jsonl" \
+      -o /opt/opd-env/data/google__IFEval/ifeval_input_data.jsonl && \
+    /opt/opd-env/venv-fa/bin/python -c \
     "import torch, vllm, flash_attn, transformers, datasets, peft, huggingface_hub, hf_transfer, math_verify; \
-     print('RUNTIME_OK', torch.__version__, vllm.__version__, flash_attn.__version__)"
+     print('RUNTIME_OK', torch.__version__, vllm.__version__, flash_attn.__version__, datasets.__version__)"
 
 WORKDIR /workspace
