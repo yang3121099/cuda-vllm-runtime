@@ -49,7 +49,6 @@ WORKDIR /workspace
 
 # === cu128-vllm-v2 Unified Upgrade (Shadow-FT + PTQTP + LLM-Neo) ===
 ENV OMP_NUM_THREADS=4 \
-    MKL_NUM_THREADS=4 \
     TOKENIZERS_PARALLELISM=false \
     TORCH_CUDA_ARCH_LIST="8.0;8.9;9.0;12.0"
 
@@ -65,8 +64,8 @@ RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
       'export TORCH_CUDA_ARCH_LIST="8.0;8.9;9.0;12.0"' \
       > /etc/profile.d/opd_defaults.sh && chmod 644 /etc/profile.d/opd_defaults.sh
 
-RUN uv pip install --python /opt/opd-env/venv-fa/bin/python \
-      "zstandard>=0.23.0" "pytest>=8.0.0" tiktoken nvidia-ml-py pyyaml \
+RUN uv pip install --python /opt/opd-env/venv-fa/bin/python --no-deps \
+      "zstandard>=0.23.0" "pytest>=8.0.0" pluggy iniconfig packaging tiktoken regex nvidia-ml-py pyyaml \
     && find /opt/opd-env/venv-fa -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true \
     && rm -rf /root/.cache /tmp/*
 
