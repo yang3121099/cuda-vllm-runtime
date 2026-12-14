@@ -56,7 +56,7 @@ ENV OMP_NUM_THREADS=4 \
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
       rsync jq git-lfs util-linux iproute2 lsof openssh-client \
     && rm -rf /var/lib/apt/lists/* \
-    && (id -u w85worker >/dev/null 2>&1 || useradd -r -M -s /usr/sbin/nologin -G video,render w85worker) \
+    && (getent group render >/dev/null 2>&1 || groupadd -r render) && (id -u w85worker >/dev/null 2>&1 || useradd -r -M -s /usr/sbin/nologin -G video,render w85worker) \
     && printf '%s\n' \
       'export HF_HUB_ENABLE_HF_TRANSFER=1' \
       'export OMP_NUM_THREADS=${OMP_NUM_THREADS:-4}' \
