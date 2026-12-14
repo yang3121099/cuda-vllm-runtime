@@ -46,3 +46,38 @@ RUN mkdir -p /opt/opd-env/data/google__IFEval && \
      print('RUNTIME_OK', torch.__version__, vllm.__version__, flash_attn.__version__, datasets.__version__)"
 
 WORKDIR /workspace
+
+# === cu128-vllm-v2 Unified Upgrade (Shadow-FT + PTQTP + LLM-Neo) ===
+ENV OMP_NUM_THREADS=4 \
+    MKL_NUM_THREADS=4 \
+    TOKENIZERS_PARALLELISM=false \
+    TORCH_CUDA_ARCH_LIST="8.0;8.9;9.0;12.0"
+
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
+      rsync jq git-lfs util-linux iproute2 lsof openssh-client \
+    && rm -rf /var/lib/apt/lists/* \
+    && (id -u w85worker >/dev/null 2>&1 || useradd -r -M -s /usr/sbin/nologin -G video,render w85worker) \
+    && printf '%s\n' \
+      'export HF_HUB_ENABLE_HF_TRANSFER=1' \
+      'export OMP_NUM_THREADS=${OMP_NUM_THREADS:-4}' \
+      'export MKL_NUM_THREADS=${MKL_NUM_THREADS:-4}' \
+      'export TOKENIZERS_PARALLELISM=false' \
+      'export TORCH_CUDA_ARCH_LIST="8.0;8.9;9.0;12.0"' \
+      > /etc/profile.d/opd_defaults.sh && chmod 644 /etc/profile.d/opd_defaults.sh
+
+RUN uv pip install --python /opt/opd-env/venv-fa/bin/python \
+      "zstandard>=0.23.0" "pytest>=8.0.0" tiktoken nvidia-ml-py pyyaml flashinfer-python \
+    && find /opt/opd-env/venv-fa -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true \
+    && rm -rf /root/.cache /tmp/*
+
+RUN mkdir -p /opt/opd-static/google_ifeval_pkg /opt/opd-static/nltk_data /opt/opd-static/hf_cache \
+    && git clone --filter=blob:none --no-checkout https://github.com/google-research/google-research.git /tmp/gr \
+    && cd /tmp/gr && git sparse-checkout set instruction_following_eval \
+    && git checkout 4f8b1d34ffe4f6440b4ed5a14af16b22699e8546 \
+    && cp -r instruction_following_eval /opt/opd-static/google_ifeval_pkg/ \
+    && rm -rf /tmp/gr \
+    && /opt/opd-env/venv-fa/bin/python -c "import nltk; nltk.download('punkt', download_dir='/opt/opd-static/nltk_data'); nltk.download('punkt_tab', download_dir='/opt/opd-static/nltk_data')" \
+    && chmod -R a+rwX /opt/opd-static \
+    && /opt/opd-env/venv-fa/bin/python -c \
+      "import torch, vllm, flash_attn, hf_transfer, zstandard, pytest, tiktoken, yaml, langdetect, nltk; \
+       print('V2_RUNTIME_OK', torch.__version__, vllm.__version__, zstandard.__version__)"
