@@ -66,7 +66,7 @@ RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
       > /etc/profile.d/opd_defaults.sh && chmod 644 /etc/profile.d/opd_defaults.sh
 
 RUN uv pip install --python /opt/opd-env/venv-fa/bin/python \
-      "zstandard>=0.23.0" "pytest>=8.0.0" tiktoken nvidia-ml-py pyyaml flashinfer-python \
+      "zstandard>=0.23.0" "pytest>=8.0.0" tiktoken nvidia-ml-py pyyaml \
     && find /opt/opd-env/venv-fa -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true \
     && rm -rf /root/.cache /tmp/*
 
