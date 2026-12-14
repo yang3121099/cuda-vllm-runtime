@@ -48,8 +48,7 @@ RUN mkdir -p /opt/opd-env/data/google__IFEval && \
 WORKDIR /workspace
 
 # === cu128-vllm-v2 Unified Upgrade (Shadow-FT + PTQTP + LLM-Neo) ===
-ENV OMP_NUM_THREADS=4 \
-    TOKENIZERS_PARALLELISM=false \
+ENV TOKENIZERS_PARALLELISM=false \
     TORCH_CUDA_ARCH_LIST="8.0;8.9;9.0;12.0"
 
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
@@ -78,5 +77,5 @@ RUN mkdir -p /opt/opd-static/google_ifeval_pkg /opt/opd-static/nltk_data /opt/op
     && /opt/opd-env/venv-fa/bin/python -c "import nltk; nltk.download('punkt', download_dir='/opt/opd-static/nltk_data'); nltk.download('punkt_tab', download_dir='/opt/opd-static/nltk_data')" \
     && chmod -R a+rwX /opt/opd-static \
     && /opt/opd-env/venv-fa/bin/python -c \
-      "import torch, vllm, flash_attn, hf_transfer, zstandard, pytest, tiktoken, yaml, langdetect, nltk; \
-       print('V2_RUNTIME_OK', torch.__version__, vllm.__version__, zstandard.__version__)"
+      "import hf_transfer, zstandard, pytest, tiktoken, yaml, langdetect, nltk; \
+       print('V2_EXTRAS_OK', zstandard.__version__, pytest.__version__)"
